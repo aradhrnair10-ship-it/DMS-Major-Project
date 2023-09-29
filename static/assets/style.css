@@ -5,6 +5,7 @@ body {
 }
 .div-head{
 margin: 50px;
+align-items: center;
 }
 
 hr{
@@ -23,6 +24,7 @@ hr{
     height: 60px;
     line-height: 60px;
     background-color: rgb(19, 29, 41);
+    align-items:center ;
 }
 a{
 	color: rgb(204, 218, 235)
@@ -44,11 +46,21 @@ a{
   color: white;
 }
 .card-style{
-	background-color: rgb(19, 29, 41);
+	background-color: rgb(121, 117, 152);
+    align-items: center;
+    align-content: center;
+    border-radius: 50px;
+    align-self: flex-end;
+    align-self: center;
+}
+.card-body{
+    align-items: center;
+    bottom: 20px;
+    
 }
 img{
-height: 150px;
-width: 150px;
+height: 200px;
+width: 200px;
 vertical-align: middle;
 border-radius: 50%;
 
@@ -71,12 +83,12 @@ border-radius: 50%;
  }
 
  .btn-outline-instagram {
-     border: 1px solid rgb(252, 186, 3);
+     border: 1px solid rgb(255, 255, 255);
      color: #dc4a38
  }
 .btn-outline-google {
-     border: 1px solid #dc4a38;
-     color: #dc4a38
+     border: 1px solid #005eff;
+     color: #ffffff
  }
 .btn-outline-github {
      border: 1px solid #f8f9fa;
@@ -93,13 +105,13 @@ border-radius: 50%;
  }
 
  .btn-outline-google:hover {
-     background: #e52d27;
+     background: #07f446;
      color: #ffffff
  }
 
 
  .btn-outline-instagram:hover {
-     background: rgb(252, 65, 3);
+     background: rgb(252, 0, 138);
      color: #ffffff
  }
 .linkedin-bg{
@@ -120,3 +132,4 @@ border-radius: 50%;
   font-stretch: extra-expanded;
   font-weight: 700;
 }
+

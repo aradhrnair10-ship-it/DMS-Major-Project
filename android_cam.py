@@ -33,7 +33,7 @@ total_mar=[]
 ts=[]
 total_ts=[]
 
-url = "http://<YOUR_IP_HERE>/shot.jpg"
+url = "http://192.168.1.7:8080/shot.jpg"
 
 # Construct the argument parser and parse the arguments 
 ap = argparse.ArgumentParser() 
@@ -51,6 +51,8 @@ MAR_THRESHOLD = 14
 # Initialize two counters 
 BLINK_COUNT = 0 
 FRAME_COUNT = 0 
+# initialize moble use count
+mobile_usage_count = 0
 
 # Now, intialize the dlib's face detector model as 'detector' and the landmark predictor model as 'predictor'
 print("[INFO]Loading the predictor.....")
@@ -74,6 +76,16 @@ fig = plt.figure()
 ax = fig.add_subplot(1, 1, 1)
 xs = []
 ys = []
+
+# Import OpenCV and YOLO for cell phone detection
+net = cv2.dnn.readNet('dnn_model/yolov4-tiny.weights', 'dnn_model/yolov4-tiny.cfg')
+classes = []
+with open("dnn_model/coco.txt", "r") as f:
+    classes = f.read().splitlines()
+cell_phone_class_index = classes.index("cell phone")
+# Initialize the font and colors for drawing cell phone detection boxes
+font = cv2.FONT_HERSHEY_PLAIN
+colors = np.random.uniform(0, 255, size=(100, 3))
 
 while True: 
 
@@ -152,6 +164,53 @@ while True:
 			cv2.imwrite("dataset_phonecam/frame_yawn%d.jpg" % count_yawn, frame)
 			playsound('sound files/alarm.mp3')
 			playsound('sound files/warning_yawn.mp3')
+	
+	# Cell phone detection code
+	height, width, _ = frame.shape
+	blob = cv2.dnn.blobFromImage(frame, 1 / 255, (416, 416), (0, 0, 0), swapRB=True, crop=False)
+	net.setInput(blob)
+	output_layers_names = net.getUnconnectedOutLayersNames()  
+	layerOutputs = net.forward(output_layers_names)
+	boxes = []
+	confidences = []
+	class_ids = []
+	for output in layerOutputs:
+		for detection in output:
+
+			scores = detection[5:]
+			class_id = np.argmax(scores)
+			confidence = scores[class_id]
+			if confidence > 0.2 and class_id == cell_phone_class_index:
+
+				center_x = int(detection[0] * width)
+				center_y = int(detection[1] * height)
+                
+				w = int(detection[2] * width)
+				h = int(detection[3] * height)
+				x = int(center_x - w / 2)
+				y = int(center_y - h / 2)
+				boxes.append([x, y, w, h])
+				confidences.append((float(confidence)))
+				class_ids.append(class_id)
+	indexes = cv2.dnn.NMSBoxes(boxes, confidences, 0.2, 0.4)
+
+	if len(indexes) > 0:
+		for i in indexes.flatten():
+
+			x, y, w, h = boxes[i]
+			label = str(classes[class_ids[i]])
+			confidence = str(round(confidences[i], 2))
+			color = colors[i]
+			cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
+			cv2.putText(frame, label + " " + confidence, (x, y + 20), font, 2, (255, 255, 255), 2)
+            
+
+			if label == "cell phone":
+				mobile_usage_count += 1
+                # Add the frame to the dataset ar a proof of mobile usage
+				cv2.imwrite("dataset_phonecam/frame_mobile_usage%d.jpg" % mobile_usage_count, frame)
+				playsound('sound files/mobwarn.mp3')
+
 	#total data collection for plotting	
 	for i in ear_list:
 		total_ear.append(i)
